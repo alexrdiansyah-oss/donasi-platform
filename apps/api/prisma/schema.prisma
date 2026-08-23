@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CREATOR
+  ADMIN
+}
+
+enum DonationStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+}
+
+enum PaymentMethod {
+  QRIS
+  VA
+  EWALLET
+  CARD
+}
+
+enum WithdrawalStatus {
+  REQUESTED
+  PROCESSING
+  COMPLETED
+  REJECTED
+}
+
+model User {
+  id                 String    @id @default(uuid())
+  username           String    @unique
+  email              String    @unique
+  passwordHash       String
+  displayName        String
+  avatarUrl          String?
+  bio                String?
+  role               Role      @default(CREATOR)
+  bankAccountNumber  String?
+  bankName           String?
+  isVerified         Boolean   @default(false)
+  isSuspended        Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  donationPages DonationPage[]
+  wallet        Wallet?
+  withdrawals   Withdrawal[]
+  notifications Notification[]
+}
+
+model DonationPage {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pageTitle     String
+  description   String?
+  targetAmount  Int?
+  currentAmount Int      @default(0)
+  isActive      Boolean  @default(true)
+  overlayToken  String   @unique
+  alertDuration Int      @default(8)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  donations  Donation[]
+  milestones Milestone[]
+}
+
+model Milestone {
+  id             String       @id @default(uuid())
+  donationPageId String
+  donationPage   DonationPage @relation(fields: [donationPageId], references: [id], onDelete: Cascade)
+  title          String
+  targetAmount   Int
+  order          Int          @default(0)
+  createdAt      DateTime     @default(now())
+}
+
+model Donation {
+  id                   String         @id @default(uuid())
+  donationPageId       String
+  donationPage         DonationPage   @relation(fields: [donationPageId], references: [id])
+  donorName            String?
+  isAnonymous          Boolean        @default(false)
+  message              String?
+  amount               Int
+  platformFee          Int
+  netAmount            Int
+  status               DonationStatus @default(PENDING)
+  paymentMethod        PaymentMethod?
+  gatewayTransactionId String?        @unique
+  voiceNoteUrl         String?
+  mediaUrl             String?
+  createdAt            DateTime       @default(now())
+  paidAt               DateTime?
+}
+
+model Wallet {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  balance   Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Withdrawal {
+  id                   String           @id @default(uuid())
+  userId               String
+  user                 User             @relation(fields: [userId], references: [id])
+  amount               Int
+  status               WithdrawalStatus @default(REQUESTED)
+  bankAccountSnapshot  Json
+  processedAt          DateTime?
+  createdAt            DateTime         @default(now())
+}
+
+model WebhookLog {
+  id         String   @id @default(uuid())
+  donationId String?
+  provider   String
+  rawPayload Json
+  receivedAt DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  payload   Json
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

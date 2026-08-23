@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: #f5f3ee;
+    color: #221f1b;
+  }
+  :focus-visible {
+    outline: 2px solid #c1392b;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Kartu bergaya kwitansi dengan sobekan bergerigi di atas */
+  .receipt-card {
+    position: relative;
+    background: #fffdf9;
+    border: 1px solid #e3ded1;
+    box-shadow: 0 1px 0 #e3ded1, 0 8px 24px -12px rgba(34, 31, 27, 0.25);
+  }
+  .receipt-card::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 10px;
+    background-image: radial-gradient(circle at 8px 0, transparent 6px, #f5f3ee 6.5px);
+    background-size: 16px 10px;
+    background-repeat: repeat-x;
+  }
+
+  .dotted-divider {
+    height: 1px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      #a39c8c 0,
+      #a39c8c 6px,
+      transparent 6px,
+      transparent 14px
+    );
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-sm bg-stamp px-6 py-3 font-display font-semibold text-paper transition-colors hover:bg-stamp-dark active:translate-y-px disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-sm border border-ink px-6 py-3 font-display font-semibold text-ink transition-colors hover:bg-ink hover:text-paper;
+  }
+
+  .input-field {
+    @apply w-full rounded-sm border border-line bg-paper px-4 py-3 font-body text-ink placeholder:text-ink-soft/60 focus:border-stamp;
+  }
+}
+
+/* Stempel "LUNAS" - elemen signature halaman ini */
+.paid-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #2e6e4e;
+  color: #2e6e4e;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  transform: rotate(-8deg);
+  border-radius: 4px;
+  padding: 0.35rem 1rem;
+  opacity: 0.9;
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
